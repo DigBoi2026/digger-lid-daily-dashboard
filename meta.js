@@ -9,9 +9,10 @@
    never typed — and every estimated or policy figure is marked as such.
 
    SOURCES. Live: /api/meta (Marketing API insights, daily, by ad set, mapped
-   to line × tier by name). Fallback: the committed 90-day snapshot from the
-   framework package — totals only, so windows and deltas are unavailable and
-   the page says so. The sheet (data.js) supplies the live new-customer CPA
+   to line × tier by name). Fallback: the committed pull in meta_snapshot.js,
+   which carries the SAME daily rows by ad set, so every window, comparison
+   and rule works from it — it simply stops at its pull date, and the header
+   says which date that is. The sheet (data.js) supplies the live new-customer CPA
    haircut: Meta shows blended CPA; the targets are calibrated to new-customer
    CPA, which the P&L puts 30–40% higher.
    ========================================================================= */
@@ -24,7 +25,11 @@ const esc = s => DLcore.esc(s);
 const SNAP = window.DL_META_SNAPSHOT || null;
 const SHEET = window.DL_DATA || null;
 const B = DLmeta.deriveAll();
-let LIVE = null;                                  // /api/meta payload when configured
+/* The committed pull, unpacked into the live route's shape. LIVE starts as this
+   and is replaced only if /api/meta answers with rows of its own. */
+const SNAP_DAILY = DLmeta.fromSnapshot(SNAP);
+let LIVE = SNAP_DAILY;                            // /api/meta payload when configured, else the dated pull
+const dated = () => !!(LIVE && LIVE.snapshot);    // reading the committed pull, not the live route
 const S = { win: '7', line: null, tier: null, ref: 'econ', stage: 'all' };
 /* Funnel stages, in the team's own naming. MOF and BOF are one stage. */
 const STAGE_DEFS = [['all','All stages','every campaign'], ['TOF','TOF','top of funnel'], ['TOM','TOM','creative tests'], ['MOF','MOF / BOF','warm · closing']];
@@ -141,6 +146,7 @@ function renderHeader(rg){
   document.getElementById('throughPend').textContent = isLive
     ? (LIVE.unmapped && LIVE.unmapped.length ? `${LIVE.unmapped.length} ad set${LIVE.unmapped.length>1?'s':''} unmapped → Multi/Broad` : 'all ad sets mapped to a line')
     : 'snapshot · connect Meta';
+  if(isLive && dated()) document.getElementById('throughPend').textContent = `dated pull · ${LIVE.meta.since ? nice(LIVE.meta.since)+' – '+nice(LIVE.meta.until) : 'not live'}`;
 }
 /* The rail: spend in the window per stage, so the choice is informed before
    it is made. In snapshot mode there are no campaign names to read, so the
@@ -373,17 +379,19 @@ function renderFooter(rg){
 
 /* ---- live / wiring / init ---- */
 function setLive(mode, note){ const dot=document.getElementById('liveDot'),txt=document.getElementById('liveText'),pill=document.getElementById('livePill');
-  dot.className='dot '+(mode==='live'?'live':mode==='loading'?'loading':'snap'); txt.textContent=mode==='live'?'Live Meta':mode==='loading'?'Syncing…':'Snapshot';
+  dot.className='dot '+(mode==='live'?'live':mode==='loading'?'loading':'snap'); txt.textContent=mode==='live'?'Live Meta':mode==='loading'?'Syncing…':(SNAP_DAILY?'Pull · '+nice(SNAP.meta.until):'Snapshot');
   if(pill) pill.title = note || 'Data source status'; }
+const pullNote = () => SNAP_DAILY ? `the committed daily pull through ${nice(SNAP.meta.until)}` : 'the committed 90-day snapshot';
 async function tryLive(){
   setLive('loading');
   try{
     const r=await fetch('/api/meta'); if(!r.ok) throw new Error('http-'+r.status);
     const j=await r.json(); if(j.error) throw new Error(j.error);
-    if(!j.configured){ setLive('snap','Meta is not connected: set META_ACCESS_TOKEN and META_AD_ACCOUNT_ID in Vercel. Showing the framework’s 90-day snapshot.'); return; }
+    if(!j.configured){ setLive('snap','Meta is not connected: set META_ACCESS_TOKEN and META_AD_ACCOUNT_ID in Vercel. Showing '+pullNote()+'.'); return; }
     if(!(j.rows||[]).length) throw new Error('no rows');
     LIVE=j; S.line=null; render(); setLive('live', `Meta Marketing API · ${j.meta.rows} ad-set days · through ${j.meta.until}`);
-  }catch(e){ setLive('snap','Live Meta unavailable ('+(e.message||e)+') — showing the 90-day snapshot.'); }
+    DLcore.stampSnapshotAge(null);                 // on the live route: the pull's age is no longer the thing to say
+  }catch(e){ setLive('snap','Live Meta unavailable ('+(e.message||e)+') — showing '+pullNote()+'.'); }
 }
 (function init(){
   if(!SNAP){ document.getElementById('errBox').classList.add('show'); return; }
@@ -391,7 +399,9 @@ async function tryLive(){
   document.querySelectorAll('#refSeg button').forEach(b=>b.onclick=()=>{ S.ref=b.dataset.ref; renderRef(); });
   window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(render,200);});
   render(); setLive('snap');
-  DLcore.stampSnapshotAge(SNAP && SNAP.meta, null, 45);   // 90-day benchmark pull, not a daily figure
+  /* A pull with daily rows is read as "this week", so it ages fast: 14 days. A
+     totals-only snapshot is a benchmark and keeps the longer budget. */
+  DLcore.stampSnapshotAge(SNAP && SNAP.meta, null, SNAP_DAILY ? 14 : 45);
   if(window.DLmotion) DLmotion.entrance();
   tryLive();
 })();

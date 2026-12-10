@@ -98,5 +98,58 @@ ok('insight: mapped to Pro Enclosure / Prospecting', ins.line === 'Pro Enclosure
 ok('insight: omni_ action types preferred over pixel-only', ins.atc === 9 && ins.purchases === 3 && ins.revenue === 2100.5 && ins.lpv === 300 && ins.spend === 412.1, ins);
 ok('insight: missing actions are 0, not NaN', M.fromInsight({ date_start: '2026-09-10', spend: '10' }).purchases === 0);
 
+/* ---- names → line: the creative-test tail, and exclusions ---- */
+const cl = n => M.classify(n);
+ok('creative test: the product is the LAST segment, whatever the title says',
+  cl('🎨 Creative Testing - TOM - ABO - Broad · AU_EARTHMOVERSLISTENUPV4_OCT26_GREASE').line === 'Grease', cl('x · AU_EARTHMOVERSLISTENUPV4_OCT26_GREASE'));
+ok('creative test: tail GREASE COUPLER is Coupler, with a trailing tag', cl('x · AU_3 REASONS V3_JULY26_GREASE COUPLER [INCR]').line === 'Coupler');
+ok('creative test: tail PROMAT / PRO MAT PLUS is Pro Mats', cl('x · AU_ALEXHAINESGIFT _OCT26_PROMAT').line === 'Pro Mats' && cl('x · AU_PMPUGC_OCT26_PRO MAT PLUS').line === 'Pro Mats');
+ok('creative test: tail ALL is Multi/Broad on purpose, and mapped', cl('x · AU_PACKINGSTATION_NOV26_ALL').line === 'Multi/Broad' && cl('x · AU_PACKINGSTATION_NOV26_ALL').lineHit);
+ok('no tail: the general rules still read the whole name', cl('Rear screen DiggerShield launch').line === 'Diggershield' && cl('🦘 AU - ASC - RS - TOM - Grease · AU ADV+ Grease Ad set').line === 'Grease');
+ok('an EXCLUDED audience is not the audience: "Excl. 14D Web + Purchasers" stays cold',
+  cl('#3 - BF26 - AU - ASC - RS - TOM - Colder - Excl. 14D Web + Purchasers · TOM - Colder - Excl. 14D Web + Purchasers').tier === 'Prospecting');
+ok('an excluded "Engaged + All Customers" does not make a TOF combo warm',
+  cl('#2 - BF25 - AU - ASC - RS - TOF Combo - Excl. 30D Web, IG/FB Engaged + All Customers · Broad - 30D Excl.').tier === 'Prospecting');
+ok('a real retention audience is still Retention', cl('Retention - Existing customers - Grease').tier === 'Retention' && cl('AU #5 MOF - All Mid - All Placements').tier === 'Retargeting');
+
+/* ---- the committed daily pull → the live route's shape ---- */
+const SB = require('./build_meta_snapshot.js');
+const flat = [
+  { date: '2026-12-01', campaign: 'AU - TOF - Broad', adset: 'Grease - Broad', spend: 100.004, impressions: 1000, lpv: 50, atc: 5, purchases: 1, revenue: 250 },
+  { date: '2026-12-02', campaign: 'AU - TOF - Broad', adset: 'Grease - Broad', spend: 50, impressions: 400, lpv: 20, atc: 2, purchases: 0, revenue: 0 },
+  { date: '2026-12-02', campaign: 'AU #5 MOF - All Mid', adset: 'All Mid - Covers', spend: 30, impressions: 300, lpv: 10, atc: 3, purchases: 2, revenue: 400 },
+  { date: '2026-12-02', campaign: 'Dead', adset: 'No activity', spend: 0, impressions: 0, lpv: 0, atc: 0, purchases: 0, revenue: 0 },
+];
+const snap = SB.build(flat, { account: '123' });
+ok('snapshot: names stored once, rows packed by day and ad-set index', snap.adsets.length === 2 && snap.days.length === 3 && snap.days[0][0] === 0 && snap.days[1][0] === 1, [snap.adsets, snap.days]);
+ok('snapshot: a row with no activity is dropped', !snap.adsets.some(a => a[1] === 'No activity'));
+ok('snapshot: meta carries the window and the totals it must reconcile to',
+  snap.meta.since === '2026-12-01' && snap.meta.until === '2026-12-02' && snap.meta.asOf === '2026-12-02' && snap.meta.days === 2 && snap.meta.totals.spend === 180 && snap.meta.totals.purchases === 3, snap.meta);
+ok('snapshot: tier × line totals kept in the old shape', snap.rows.length === 2 && snap.rows[0].line === 'Grease' && snap.rows[0].spend === 150 && snap.rows[1].tier === 'Retargeting', snap.rows);
+let threw = null; try { SB.build(flat.concat([Object.assign({}, flat[0])])); } catch (e) { threw = e.message; }
+ok('snapshot: the same ad set twice on one day is an error, not a doubled day', /duplicate/.test(threw || ''), threw);
+threw = null; try { SB.build([flat[0], Object.assign({}, flat[1], { date: '2026-12-04' })]); } catch (e) { threw = e.message; }
+ok('snapshot: a missing day in the span is an error', /gaps/.test(threw || ''), threw);
+const tmp = require('path').join(require('os').tmpdir(), `meta_pull_${process.pid}.json`);
+require('fs').writeFileSync(tmp, JSON.stringify({ ad_entities: JSON.stringify([{ date_start: '2026-12-01', date_stop: '2026-12-01', id: '1', name: 'Ad set', campaign_name: 'Camp',
+  amount_spent: { value: '12.5', unit: 'AUD' }, impressions: '900', landing_page_view: '7', omni_add_to_cart: null, omni_purchase: '2', omni_purchase_values: { value: '300.1', unit: 'AUD' } }]) }));
+const rr = SB.readRows(tmp); require('fs').unlinkSync(tmp);
+ok('snapshot: a Meta connector result is read as flat rows, nulls as 0',
+  rr.length === 1 && rr[0].date === '2026-12-01' && rr[0].campaign === 'Camp' && rr[0].adset === 'Ad set' && rr[0].spend === 12.5 && rr[0].atc === 0 && rr[0].purchases === 2 && rr[0].revenue === 300.1, rr);
+const live = M.fromSnapshot(snap);
+ok('fromSnapshot: one row per ad-set day, dated and classified', live.rows.length === 3 && live.rows[2].date === '2026-12-02' && live.rows[0].line === 'Grease' && live.rows.some(r => r.line === 'Excavator Covers' && r.tier === 'Retargeting'), live.rows);
+ok('fromSnapshot: marked as a dated pull, in the live payload shape', live.configured === true && live.snapshot === true && live.meta.until === '2026-12-02' && live.meta.account === '123' && Array.isArray(live.unmapped));
+ok('fromSnapshot: totals survive the round trip', Math.abs(live.rows.reduce((a, r) => a + r.spend, 0) - 180) < 0.01 && live.rows.reduce((a, r) => a + r.purchases, 0) === 3);
+ok('fromSnapshot: a totals-only snapshot has no daily rows to give', M.fromSnapshot({ meta: {}, rows: [] }) === null && M.fromSnapshot(null) === null);
+
+/* ---- the committed pull itself ---- */
+const W = {}; new Function('window', require('fs').readFileSync(require('path').join(__dirname, '..', 'meta_snapshot.js'), 'utf8'))(W);
+const CS = W.DL_META_SNAPSHOT, CL = M.fromSnapshot(CS);
+ok('committed pull: has daily rows and a cross-purchase block', !!CL && CL.rows.length === CS.meta.rowCount && !!CS.crossPurchase && !!CS.crossPurchase.rows.Grease);
+ok('committed pull: every day of its window is present', new Set(CL.rows.map(r => r.date)).size === CS.meta.days);
+ok('committed pull: rows add back to the totals in its own meta',
+  Math.abs(CL.rows.reduce((a, r) => a + r.spend, 0) - CS.meta.totals.spend) < 1 && CL.rows.reduce((a, r) => a + r.purchases, 0) === CS.meta.totals.purchases);
+ok('committed pull: no ad set left unmapped', CL.unmapped.length === 0, CL.unmapped);
+
 console.log(`meta bench: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

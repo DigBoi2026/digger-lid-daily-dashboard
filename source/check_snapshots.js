@@ -40,9 +40,12 @@ const MANIFEST = [
   { file: 'products_history.js', global: 'DL_PRODUCTS_HISTORY',  budget: 21, auto: false,
     by: 'pull /api/shopify?dataset=productsHistory in halves, then node source/build_products_history.js <a.json> <b.json>',
     note: 'immutable history; the page tops up the last 45 days live' },
-  { file: 'meta_snapshot.js',    global: 'DL_META_SNAPSHOT',     budget: 45, auto: false,
-    by: 'a 90-day Meta Ads benchmark pull, by hand',
-    note: '90-day benchmark pull, not a daily figure' },
+  /* Daily rows by ad set, read on the page as "this week" — so 14 days, not the
+     45 a totals-only benchmark was allowed. The live route (/api/meta, needs
+     META_ACCESS_TOKEN in Vercel) is what makes this file a fallback again. */
+  { file: 'meta_snapshot.js',    global: 'DL_META_SNAPSHOT',     budget: 14, auto: false,
+    by: 'pull daily ad-set insights through the Meta connector, then node source/build_meta_snapshot.js --account <id> <pull.json …>',
+    note: 'dated daily pull; the Meta Ads page reads every window from it until the live route is connected' },
   /* A forecast snapshot, rebuilt at each quarterly reforecast; 100 days lets one
      quarter pass and flags the next. */
   { file: 'plan_data.js',        global: 'DL_PLAN',              budget: 100, auto: false,
