@@ -9,180 +9,91 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;500;700&family=League+Spartan:wght@400;700;900&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./styles.css?v=1790919564" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="./styles.css?v=1790919564" />
 </head>
 <body>
 <div id="stageWrap">
-  <div id="stage" class="forecast-stage">
+  <div id="stage" class="plan-stage fl-stage">
     <!-- HEADER -->
     <header id="top">
       <div class="hleft">
         <div class="brand"><img src="./assets/dl_wordmark.png" alt="DiggerLid" /></div>
         <nav class="topnav"><!-- rendered by DLcore.mountShell --></nav>
       </div>
-
       <div class="daynav">
-        <!-- Two views of one page. The map is where you land; the explanation is
-             a click away rather than buried behind an icon. -->
-        <div class="seg small" id="viewSeg" role="group" aria-label="Select view">
-          <button data-view="map" class="active">THE MAP</button>
-          <button data-view="vsactual">FORECAST vs ACTUAL</button>
-          <button data-view="explain">HOW IT WORKS</button>
+        <div class="datebox">
+          <div class="d">FORECAST</div>
+          <div class="dow" id="asOfLbl">—</div>
         </div>
-        <div class="seg small" id="horSeg" role="group" aria-label="Select horizon" title="How far ahead to forecast">
-          <button data-hor="30" aria-label="Next 30 days">30D</button>
-          <button data-hor="60" aria-label="Next 60 days">60D</button>
-          <button data-hor="90" class="active" aria-label="Next 90 days">90D</button>
-          <button data-hor="EOY" aria-label="To year end">TO YEAR END</button>
+        <div class="seg fl-seg" id="spendSeg" role="group" aria-label="Ad spend assumption">
+          <button data-mode="pace" class="active"><b>Current pace</b><span id="paceLbl">—</span></button>
+          <button data-mode="plan"><b>Plan spend</b><span id="planLbl">—</span></button>
         </div>
       </div>
-
       <div class="status">
         <div class="freshness">
-          <div class="lbl">Forecast from</div>
-          <div class="val" id="navDate">—</div>
-          <div class="pend" id="pendNote" hidden></div>
+          <div class="lbl">Data · through</div>
+          <div class="val" id="throughVal">—</div>
+          <div class="pend" id="throughPend"></div>
         </div>
         <div id="livePill"><!-- rendered by DLcore.mountShell --></div>
       </div>
     </header>
 
-    <!-- ============ VIEW 1 — THE MAP ============ -->
+    <!-- KPI STRIP: this month, this quarter's target, the year -->
     <section id="kpis"></section>
 
-    <!-- The chart is the point of this page, so it gets the whole middle and
-         everything else is a rail beside it. -->
-    <section id="main">
-      <div class="rail" id="railL">
-        <div class="panel scenpanel">
-          <div class="p-head">
-            <div class="p-title">Three <span>Scenarios</span></div>
-            <div class="p-note" id="scenNote">—</div>
-          </div>
-          <div class="scenlist" id="scenList"></div>
-        </div>
-        <!-- Profit, month by month, under the scenario that is selected. Revenue
-             is the headline everywhere else on this page; this is the panel that
-             says what is left of it. -->
-        <div class="panel profitpanel">
-          <div class="p-head">
-            <div class="p-title">Profit <span>Forecast</span></div>
-            <div class="p-note" id="profitNote">—</div>
-          </div>
-          <div class="profitbars" id="profitBars"></div>
-          <div class="profith100" id="profitH100"></div>
-        </div>
-        <div class="panel minipanel">
-          <div class="eq-foot three">
-            <div class="eq-cell"><div class="l">Breakeven</div><div class="v" id="beVal">—</div><div class="s" id="beSub">—</div></div>
-            <div class="eq-cell"><div class="l">Error · 30d</div><div class="v" id="acc30">—</div><div class="s" id="acc30Sub">—</div></div>
-            <div class="eq-cell"><div class="l">Error · 90d</div><div class="v" id="acc90">—</div><div class="s" id="acc90Sub">—</div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel chartpanel">
+    <!-- MAIN -->
+    <section id="flMain">
+      <div class="panel">
         <div class="p-head">
-          <div class="p-title">Forecast <span id="chartSpan">Map</span></div>
-          <div class="chartkey" id="chartKey"></div>
-          <div class="chartbtns">
-            <!-- The lens sits with the chart rather than in the header: it says what
-                 the chart is OF, and three selectors would not fit beside the nav —
-                 they cost .hleft 348px of overflow when they were up there. -->
-            <div class="seg small" id="lensSeg" role="group" aria-label="Select what to forecast"
-                 title="What the forecast is of">
-              <button data-lens="total" class="active">TOTAL</button>
-              <button data-lens="customers">CUSTOMERS</button>
-              <button data-lens="countries">COUNTRIES</button>
-              <button data-lens="products">PRODUCTS</button>
-            </div>
-            <!-- Only for the products lens: show the top sellers, or group them
-                 into Portable Protection / Covers / Consumables. -->
-            <div class="seg small" id="pgroupSeg" role="group" aria-label="Group products" title="Show the top products, or group them by category" hidden>
-              <button data-pg="product" class="active">BY PRODUCT</button>
-              <button data-pg="category">BY CATEGORY</button>
+          <div class="p-title">FY27 month by <span>month</span></div>
+          <div class="p-head-right">
+            <div class="seg tiny" id="viewSeg" role="group" aria-label="Chart measure">
+              <button data-view="revenue" class="active">Sales</button>
+              <button data-view="profit">Profit</button>
             </div>
           </div>
         </div>
-        <div id="chartWrap"><canvas id="fcChart"></canvas><div class="today-dot" id="todayDot" hidden><i></i><b>TODAY</b></div></div>
-        <!-- Aligned to the chart's own x-axis, so a month, the multiplier applied
-             to it and the event already inside its index all sit under the days
-             they belong to. A key row on top says what each lane is. -->
-        <div class="tline" id="tline"></div>
+        <div class="fl-chart"><canvas id="flChart"></canvas></div>
+        <div class="p-note chartfoot" id="chartNote"></div>
       </div>
 
-      <div class="rail" id="railR">
-        <div class="panel minipanel">
-          <div class="p-head"><div class="p-title">Shape of the <span>Year</span></div>
-            <div class="p-note" id="seasonNote">—</div></div>
-          <div class="minibars" id="seasonBars"></div>
-        </div>
-        <div class="panel minipanel">
-          <div class="p-head"><div class="p-title">Growth <span>vs Last Year</span></div>
-            <div class="p-note" id="growthNote">—</div></div>
-          <div class="minibars" id="growthBars"></div>
-        </div>
-        <div class="panel minipanel">
-          <div class="p-head"><div class="p-title">The <span>Week</span></div>
-            <div class="p-note" id="dowNote">—</div></div>
-          <div class="minibars" id="dowBars"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ VIEW — FORECAST vs ACTUAL ============ -->
-    <!-- Rewind to a day in the past, forecast forward from only what was known
-         then, and lay the actual outcome over it. Answers "what did we forecast,
-         and were we right?" for the days that have since happened. -->
-    <section id="vsactual" hidden>
-      <div class="panel va-chart">
+      <div class="panel">
         <div class="p-head">
-          <div class="p-title">Forecast <span>vs Actual</span></div>
-          <div class="chartkey" id="vaKey"></div>
-          <div class="p-note" id="vaNote">—</div>
+          <div class="p-title">The <span>numbers</span></div>
+          <div class="p-note">incl GST · realistic, with the range underneath</div>
         </div>
-        <div id="vaWrap"><canvas id="vaChart"></canvas><div class="today-dot origin" id="vaOriginDot" hidden><i></i><b>FORECAST FROM</b></div></div>
+        <div class="pl-scroll" id="months"></div>
       </div>
-      <div class="panel va-side">
-        <div class="p-head">
-          <div class="p-title">Were we <span>Right?</span></div>
-          <div class="p-note" id="vaVerdict">—</div>
-        </div>
-        <div class="va-rows" id="vaRows"></div>
-      </div>
-    </section>
 
-    <!-- ============ VIEW 2 — HOW IT WORKS ============ -->
-    <section id="explain" hidden>
-      <div class="notes-head">
-        <div class="p-title">How this <span>Forecast</span> Works</div>
-        <div class="seg small" id="notesSeg" role="group" aria-label="Level of detail">
-          <button data-mode="simple" class="active">PLAIN ENGLISH</button>
-          <button data-mode="detail">THE MATHS</button>
+      <div class="panel">
+        <div class="p-head">
+          <div class="p-title">Targets &amp; <span>assumptions</span></div>
+          <div class="p-note">ex GST · profit targets count from 1 Oct</div>
         </div>
+        <div class="pl-scroll pl-text" id="side"></div>
       </div>
-      <div class="notes-body plain" id="notesBody"></div>
     </section>
 
     <footer id="foot">
       <div id="footSource">—</div>
-      <div id="footNote">Read-only · forecast, not a commitment</div>
+      <div id="footNote">Rebuilt from the newest finished day on every load · the Plan page holds the fixed targets</div>
     </footer>
 
     <div class="err" id="errBox">
-      <div><h2>No data loaded</h2><p>Couldn't find <code>data.js</code>.</p></div>
+      <div><h2>No data loaded</h2><p>Couldn’t find <code>data.js</code>.</p></div>
     </div>
   </div>
 </div>
-<div class="tip" id="tip"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/animejs@4.0.0/lib/anime.iife.min.js"></script>
-<script src="./motion.js?v=1790919564"></script>
 <script src="./core.js?v=1790919564"></script>
-<script src="./forecast.js?v=1790919564"></script>
+<script src="./forecast_simple.js?v=1790919564"></script>
+<script src="./lib/forecast_live.js?v=1790919564"></script>
 <script src="./data.js?v=1790919564"></script>
 <script src="./prior_year.js?v=1790919564"></script>
-<script src="./forecast_page.js?v=1790919564"></script>
+<script src="./plan_data.js?v=1790919564"></script>
+<script src="./forecast_live_page.js?v=1790919564"></script>
 </body>
 </html>

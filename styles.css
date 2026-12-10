@@ -1272,3 +1272,19 @@ header#top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;g
 .pl-text ol.pl-steps li{margin-bottom:.55cqh}
 .pl-text ol.pl-steps b{color:var(--dl-white)}
 .pl-text ul.pl-watch{margin:0 0 0 1.1cqw;font-size:1.3cqh;line-height:1.45;color:var(--muted)}
+
+/* ---- Forecast (rolling) and Week pages: shared with the Plan page's table kit ---- */
+.kpi.goodk{border-color:rgba(57,217,138,.5)} .kpi.goodk .k-val{color:var(--good)}
+.kpi.warnk{border-color:rgba(255,176,32,.55)} .kpi.warnk .k-val{color:var(--warn)}
+.kpi.badk{border-color:rgba(255,90,82,.6)} .kpi.badk .k-val{color:var(--bad)}
+#flMain{display:grid;grid-template-columns:1.15fr 1.05fr .95fr;gap:.9cqw;min-height:0}
+#flMain .panel{display:flex;flex-direction:column;min-height:0;padding:1cqh 1.1cqw}
+.fl-chart{flex:1;min-height:0;position:relative}
+.fl-stage .chartfoot{flex:0 0 auto;margin-top:.45cqh;font-size:1cqh;line-height:1.35}
+.fl-seg button{display:flex;flex-direction:column;align-items:flex-start;gap:.15cqh;padding:.5cqh 1cqw;text-align:left}
+.fl-seg button b{font-size:1.25cqh;letter-spacing:.08em;text-transform:uppercase}
+.fl-seg button span{font-size:1.05cqh;font-family:var(--font-body,inherit);letter-spacing:0;text-transform:none;font-weight:400;opacity:.85}
+.fl-table tr.done td{color:var(--muted)}
+.fl-table tr.done td.nm{color:var(--dl-white)}
+.fl-table td{padding:.32cqh .4cqw}
+.fl-stage .pl-table td.bad .pl-p{color:var(--muted)}
