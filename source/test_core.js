@@ -173,20 +173,33 @@ ok('period: no label is a bare number', Object.values(C.PERIOD_LABEL)
 /* ---- page shell ---------------------------------------------------------
    The nav was byte-identical in all eight page files, so a renamed tab meant
    eight edits. One list now, and the active tab comes from the path. */
-ok('navHtml: renders every page once', (C.navHtml('/region.html').match(/<a /g) || []).length === C.NAV.length);
+const tabs = h => (h.match(/<a href="[^"]+"(?: class="active")?(?: aria-current="page")?>/g) || []).length;
+ok('navHtml: seven tabs, one per group', tabs(C.navHtml('/week.html')) === C.NAV_GROUPS.length && C.NAV_GROUPS.length === 7, tabs(C.navHtml('/week.html')));
 ok('navHtml: marks exactly one tab active',
-   (C.navHtml('/gpam.html').match(/class="active"/g) || []).length === 1);
-ok('navHtml: marks the right one', /href="gpam.html" class="active"/.test(C.navHtml('/gpam.html')));
-ok('navHtml: the site root is Daily Ops', /href="index.html" class="active"/.test(C.navHtml('/')));
+   (C.navHtml('/region.html').match(/class="active"/g) || []).length === 1);
+ok('navHtml: a page inside a group lights its group, which links to the group\'s first page',
+   /<a href="products.html" class="active">Sales<\/a>/.test(C.navHtml('/region.html')));
+ok('navHtml: the active group shows its pages as sub-tabs, the current one marked',
+   /<span class="subnav"><a href="products.html" class="sub">Products<\/a><a href="region.html" class="sub on" aria-current="page">Region<\/a><\/span>/.test(C.navHtml('/region.html')));
+ok('navHtml: only the active group is opened', (C.navHtml('/region.html').match(/class="subnav"/g) || []).length === 1 && !/subnav/.test(C.navHtml('/week.html')));
+ok('navHtml: a single-page group has no sub-tabs and carries aria-current itself',
+   /<a href="meta.html" class="active" aria-current="page">Meta Ads<\/a>/.test(C.navHtml('/meta.html')));
+ok('navHtml: the site root is Today → Daily Ops', /<a href="index.html" class="active">Today<\/a>/.test(C.navHtml('/')) && /href="index.html" class="sub on"/.test(C.navHtml('/')));
 ok('navHtml: a query string does not break the match',
-   /href="region.html" class="active"/.test(C.navHtml('/region.html?v=2')));
+   /href="region.html" class="sub on"/.test(C.navHtml('/region.html?v=2')));
 ok('navHtml: an unknown path marks nothing active rather than guessing',
    (C.navHtml('/nope.html').match(/class="active"/g) || []) .length === 0);
-ok('navHtml: sets aria-current on the active tab', /aria-current="page"/.test(C.navHtml('/meta.html')));
-/* Spend vs Revenue is the Meta page's companion and is meant to sit beside it;
+ok('navHtml: exactly one aria-current, on the page itself', (C.navHtml('/daily.html').match(/aria-current="page"/g) || []).length === 1 && /href="daily.html" class="sub on" aria-current="page"/.test(C.navHtml('/daily.html')));
+/* GPAM tracked the old bonus base. Its address still works; the bar no longer
+   offers it, and being on it lights nothing. */
+ok('nav: a retired page is out of the bar but still on disk',
+   C.NAV_RETIRED.every(r => !C.NAV.some(n => n[0] === r[0]) && require('fs').existsSync(require('path').join(__dirname, '..', r[0])))
+   && (C.navHtml('/gpam.html').match(/class="active"/g) || []).length === 0);
+ok('nav: every page in the bar exists', C.NAV.every(n => require('fs').existsSync(require('path').join(__dirname, '..', n[0]))), C.NAV.map(n => n[0]));
+/* Spend vs Revenue is the marketing pair's second page and sits beside Meta Ads;
    the order is part of the design, not an accident of the list. */
-ok('nav: Spend vs Rev sits immediately after Meta Ads',
-   C.NAV.findIndex(n => n[0] === 'spend.html') === C.NAV.findIndex(n => n[0] === 'meta.html') + 1,
+ok('nav: Spend vs Rev sits immediately before Meta Ads',
+   C.NAV.findIndex(n => n[0] === 'spend.html') === C.NAV.findIndex(n => n[0] === 'meta.html') - 1,
    C.NAV.map(n => n[0]));
 ok('nav: every page is listed once and has a label',
    new Set(C.NAV.map(n => n[0])).size === C.NAV.length && C.NAV.every(n => n[1] && n[1].trim()));

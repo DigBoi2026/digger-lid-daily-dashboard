@@ -146,10 +146,12 @@ Revenue includes GST:
   - the report, which stays correct as the data moves through November;
   - 57 tests in `npm test`, ahead of `test_forecast.js`.
 - **Open:**
-  - The Forecast page still runs `forecast.js`.
+  - The Forecast page now runs this model, rolled forward daily (`lib/forecast_live.js`, Dec 2026); `forecast.js` remains for GPAM, the watchdog and the export.
   - Four of `test_forecast.js`'s real-data assertions were already failing on the 28 Oct data before this change.
   - BFCM has never been backtested.
   - The FY27 bonus-plan targets were set off the v3 engine plus a 12.1% lift, and need rebasing.
   - After BFCM, compare the sale's actuals with the three cases above.
 
 Run the Nov–Jan forecast: `node source/forecast_simple_report.js [--sale-spend 230000] [--trim 0.15]`.
+
+**Plan page (4 Nov 2026).** `plan.html` shows the month-end forecast on the board (October results, the October scorecard, Nov–Jan and FY27 by case, how the model works) and paces the month in progress against it from live data. October, forecast on 30 Sep: the old engine +24% ($658K against $530K, assuming $246K of spend where $158K was spent), the spend-led model −19% at realistic and −3% at optimistic. Reforecast monthly, in the first week after the books close: `npm run plan -- --from <last day of the month>`; `check_snapshots.js` flags the page after 40 days.

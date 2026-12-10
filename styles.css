@@ -48,7 +48,9 @@ header#top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;g
    The binding constraint is GPAM, whose header gives .hleft the least room:
    728px of 1600. At these values the nav measures 555px there, and the same
    margin holds down to a 1280 stage. */
-.topnav a{padding-left:.32cqw;padding-right:.32cqw;gap:.3cqw;font-size:1.05cqh;letter-spacing:.035em}
+/* Ten tabs since Plan joined (Nov 2026): padding and tracking trimmed so the
+   nav still clears GPAM's centre block; measured on every page at 1600 and 1280. */
+.topnav a{padding-left:.26cqw;padding-right:.26cqw;gap:.3cqw;font-size:1.05cqh;letter-spacing:.02em}
 .topnav{gap:.1cqw;padding:.28cqh}
 .topnav a.active{background:var(--dl-yellow);color:var(--dl-black)}
 .topnav a:hover:not(.active){color:var(--dl-white)}
@@ -375,7 +377,7 @@ header#top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;g
   #stage > section{min-height:auto}
   /* Every section grid goes to one column. */
   #kpis,#main,#bottom,#plMain,#plBottom,#rgMain,#mtMain,#mtBottom,#gpMain,#gpBottom,
-  #p2main,#p2bottom,#spMain,#spBottom,
+  #p2main,#p2bottom,#spMain,#spBottom,#flMain,#wkMain,
   .form2,.meta-grid,.nz-stats,.eq-foot,.ladder,.funnel,.rules{
     grid-template-columns:1fr!important;
     grid-template-rows:auto!important;
@@ -385,7 +387,7 @@ header#top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;g
   .pl-col{gap:1.6cqh}
   /* Charts need a real box once the rows are auto. */
   #rgTrendWrap,#stateTrendWrap,#nzWrap,#ctxWrap,#wfWrap,#chartWrap,#mtChartWrap,
-  .spend-stage .cwrap{min-height:30cqh}
+  .spend-stage .cwrap,.fl-chart{min-height:30cqh}
   /* 7.5cqw is a tenth of the stage, which is a readable figure column at 16:9
      and 29px on a phone. The read-out stacks its figure above its sentence
      instead. */
@@ -1237,3 +1239,88 @@ header#top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;g
 .spend-stage .status .freshness{max-width:14cqw}
 .spend-stage .status .freshness .pend{font-size:1cqh;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spend-stage .status .freshness .val{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ============ FY27 PLAN ============
+   The forecast report's first part on one board: the month just closed, the
+   next three months and the year by case, and how the forecast is made. Three
+   panels of tables and short text, so the rows are the same as every page but
+   the main row takes the space a chart row would. */
+#stage.plan-stage{grid-template-rows:9cqh 15cqh minmax(0,1fr) 2.8cqh}
+.plan-stage #kpis{grid-template-columns:repeat(5,1fr)}
+#plMain{display:grid;grid-template-columns:1.05fr 1.1fr .85fr;gap:.9cqw;min-height:0}
+#plMain .panel{display:flex;flex-direction:column;min-height:0;padding:1cqh 1.1cqw}
+.pl-scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding-right:.3cqw}
+.pl-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:1.1cqh}
+.pl-table th{font-size:1.1cqh;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:500;
+  text-align:right;padding:.35cqh .4cqw;border-bottom:1px solid var(--line)}
+.pl-table th:first-child{text-align:left}
+.pl-table td{font-size:1.45cqh;text-align:right;padding:.45cqh .4cqw;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+.pl-table td.nm{text-align:left;font-weight:700;white-space:normal}
+.pl-table td.nm i{color:var(--muted);font-style:normal;font-weight:400;font-size:1.15cqh}
+.pl-table td.dim{color:var(--muted)}
+.pl-table td.hi{color:var(--dl-yellow);font-weight:700}
+.pl-table td.bad{color:var(--bad);font-weight:700}
+.pl-t td:last-child{text-transform:uppercase;letter-spacing:.06em;font-size:1.15cqh}
+.pl-table tr.tot td{border-top:1px solid var(--line);font-weight:700}
+.pl-q td{vertical-align:top}
+.pl-p{display:block;font-size:1.2cqh;color:var(--muted);font-weight:400}
+.pl-table td.hi .pl-p{color:var(--dl-yellow-70)}
+.pl-sub{font-size:1.15cqh;color:var(--dl-yellow);text-transform:uppercase;letter-spacing:.14em;font-weight:700;margin:.4cqh 0 .5cqh}
+.pl-note{font-size:1.3cqh;color:var(--muted);line-height:1.45;margin-bottom:1cqh}
+.pl-note b{color:var(--dl-white)}
+.pl-text ol.pl-steps{margin:0 0 1cqh 1.2cqw;font-size:1.32cqh;line-height:1.45;color:var(--muted)}
+.pl-text ol.pl-steps li{margin-bottom:.55cqh}
+.pl-text ol.pl-steps b{color:var(--dl-white)}
+.pl-text ul.pl-watch{margin:0 0 0 1.1cqw;font-size:1.3cqh;line-height:1.45;color:var(--muted)}
+
+/* ---- Forecast (rolling) and Week pages: shared with the Plan page's table kit ---- */
+.kpi.goodk{border-color:rgba(57,217,138,.5)} .kpi.goodk .k-val{color:var(--good)}
+.kpi.warnk{border-color:rgba(255,176,32,.55)} .kpi.warnk .k-val{color:var(--warn)}
+.kpi.badk{border-color:rgba(255,90,82,.6)} .kpi.badk .k-val{color:var(--bad)}
+#flMain{display:grid;grid-template-columns:1.15fr 1.05fr .95fr;gap:.9cqw;min-height:0}
+#flMain .panel{display:flex;flex-direction:column;min-height:0;padding:1cqh 1.1cqw}
+.fl-chart{flex:1;min-height:0;position:relative}
+.fl-stage .chartfoot{flex:0 0 auto;margin-top:.45cqh;font-size:1cqh;line-height:1.35}
+.fl-seg button{display:flex;flex-direction:column;align-items:flex-start;gap:.15cqh;padding:.5cqh 1cqw;text-align:left}
+.fl-seg button b{font-size:1.25cqh;letter-spacing:.08em;text-transform:uppercase}
+.fl-seg button span{font-size:1.05cqh;font-family:var(--font-body,inherit);letter-spacing:0;text-transform:none;font-weight:400;opacity:.85}
+.fl-table tr.done td{color:var(--muted)}
+.fl-table tr.done td.nm{color:var(--dl-white)}
+.fl-table td{padding:.32cqh .4cqw}
+.fl-stage .pl-table td.bad .pl-p{color:var(--muted)}
+#wkMain{display:grid;grid-template-columns:1.05fr 1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1.15fr);gap:.9cqh .9cqw;min-height:0}
+#wkMain .panel{display:flex;flex-direction:column;min-height:0;padding:.9cqh 1.1cqw}
+.wk-stage .pl-table td{padding:.3cqh .4cqw;font-size:1.35cqh}
+.wk-stage .pl-table{margin-bottom:.7cqh}
+.wk-stage .pl-table td .delta{font-size:1.05cqh;padding:.05cqh .35cqw}
+.wk-stage .pl-note b.good,.wk-row b.good{color:var(--good)} .wk-stage .pl-note b.warn,.wk-row b.warn{color:var(--warn)} .wk-stage .pl-note b.bad,.wk-row b.bad{color:var(--bad)}
+.wk-prod td.nm{max-width:15cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-big{font-size:1.5cqh;color:var(--muted);margin:.2cqh 0 .7cqh}
+.wk-big b{font-family:var(--font-head);font-size:2.9cqh;color:var(--dl-white);margin-right:.3cqw}
+.wk-big span{float:right;font-size:1.2cqh;margin-top:1.2cqh}
+.wk-bar{position:relative;height:1.5cqh;background:rgba(255,255,255,.07);border-radius:.4cqh;overflow:visible}
+.wk-bar.thin{height:.7cqh;margin-top:.9cqh}
+.wk-bar i{display:block;height:100%;background:var(--dl-yellow);border-radius:.4cqh}
+.wk-bar.thin i{background:#5ec8ff}
+.wk-bar u{position:absolute;top:-.4cqh;bottom:-.4cqh;width:2px;background:var(--dl-white)}
+.wk-cap{display:flex;justify-content:space-between;font-size:1.05cqh;color:var(--muted);margin-top:.35cqh}
+.wk-row{display:flex;justify-content:space-between;align-items:baseline;font-size:1.3cqh;color:var(--muted);padding:.42cqh 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.wk-row:first-of-type{margin-top:.8cqh}
+.wk-row b{color:var(--dl-white);font-size:1.5cqh;font-variant-numeric:tabular-nums}
+.wk-row small{font-weight:400;color:var(--muted);font-size:1.1cqh;margin-left:.4cqw}
+.wk-out{display:inline-block;margin-top:.7cqh;font-size:1.05cqh;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:.25cqh .6cqw;border-radius:.4cqh;border:1px solid currentColor}
+.wk-out.good{color:var(--good)} .wk-out.warn{color:var(--warn)} .wk-out.bad{color:var(--bad)}
+.wk-flag{display:grid;grid-template-columns:auto 1fr;gap:.8cqw;padding:.75cqh 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.wk-flag:last-child{border-bottom:0}
+.wk-flag i{width:1.2cqh;height:1.2cqh;border-radius:50%;background:var(--line);margin-top:.35cqh}
+.wk-flag.bad i{background:var(--bad)} .wk-flag.warn i{background:var(--warn)} .wk-flag.good i{background:var(--good)}
+.wk-flag b{font-size:1.5cqh;line-height:1.25;color:var(--dl-white)}
+.wk-flag p{margin:.3cqh 0 0;font-size:1.25cqh;line-height:1.4;color:var(--muted)}
+
+/* ---- grouped nav: the active group's pages as sub-tabs ---- */
+.topnav .subnav{display:flex;align-items:center;gap:.05cqw;margin:0 .25cqw 0 .05cqw;padding:0 .2cqw;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.topnav a.sub{font-size:.98cqh;padding-left:.3cqw;padding-right:.3cqw;color:var(--muted)}
+.topnav a.sub.on{color:var(--dl-yellow)}
+.topnav a{padding-left:.5cqw;padding-right:.5cqw;font-size:1.12cqh}
+.wk-stage .kpi .k-foot{flex-wrap:nowrap;gap:.2cqh .35cqw;font-size:1.15cqh}
+.wk-stage .kpi .k-foot .k-per{white-space:nowrap}
