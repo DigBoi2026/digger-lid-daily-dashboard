@@ -377,7 +377,7 @@ header#top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;g
   #stage > section{min-height:auto}
   /* Every section grid goes to one column. */
   #kpis,#main,#bottom,#plMain,#plBottom,#rgMain,#mtMain,#mtBottom,#gpMain,#gpBottom,
-  #p2main,#p2bottom,#spMain,#spBottom,
+  #p2main,#p2bottom,#spMain,#spBottom,#flMain,#wkMain,
   .form2,.meta-grid,.nz-stats,.eq-foot,.ladder,.funnel,.rules{
     grid-template-columns:1fr!important;
     grid-template-rows:auto!important;
@@ -387,7 +387,7 @@ header#top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;g
   .pl-col{gap:1.6cqh}
   /* Charts need a real box once the rows are auto. */
   #rgTrendWrap,#stateTrendWrap,#nzWrap,#ctxWrap,#wfWrap,#chartWrap,#mtChartWrap,
-  .spend-stage .cwrap{min-height:30cqh}
+  .spend-stage .cwrap,.fl-chart{min-height:30cqh}
   /* 7.5cqw is a tenth of the stage, which is a readable figure column at 16:9
      and 29px on a phone. The read-out stacks its figure above its sentence
      instead. */
