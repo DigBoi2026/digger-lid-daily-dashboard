@@ -146,7 +146,7 @@ Revenue includes GST:
   - the report, which stays correct as the data moves through November;
   - 57 tests in `npm test`, ahead of `test_forecast.js`.
 - **Open:**
-  - The Forecast page still runs `forecast.js`.
+  - The Forecast page now runs this model, rolled forward daily (`lib/forecast_live.js`, Dec 2026); `forecast.js` remains for GPAM, the watchdog and the export.
   - Four of `test_forecast.js`'s real-data assertions were already failing on the 28 Oct data before this change.
   - BFCM has never been backtested.
   - The FY27 bonus-plan targets were set off the v3 engine plus a 12.1% lift, and need rebasing.

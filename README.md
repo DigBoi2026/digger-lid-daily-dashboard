@@ -5,21 +5,25 @@ pulled from the Ecommerce Equation sheet and Shopify, sized for a 16:9 desktop, 
 
 > We're diggin' the numbers so you don't have to.
 
-**Nine pages, one nav** (the order here is the order in the nav, and it comes from
-`DLcore.NAV` in `core.js` — adding a page means adding a row there, not editing nine files):
+**Seven tabs, ten pages, one nav.** The bar is grouped by the question being asked, and a
+group with two pages shows them as sub-tabs while it is open. It all comes from
+`DLcore.NAV_GROUPS` in `core.js` — adding a page means adding a row there, not editing every
+file. GPAM is retired from the bar (`NAV_RETIRED`): it tracked the old bonus base, and its
+address still works.
 
-| Page | File | What it answers |
-|---|---|---|
-| **Daily Ops** | `index.html` / `app.js` | Are we profitable and on pace today? (P&L, breakeven, health lights) |
-| **Pulse** | `daily.html` / `daily.js` | What changed today against its own history? (problem signals) |
-| **Performance Marketing** | `performance.html` / `performance.js` | Is Meta working? (MER, ROAS, CPA, prospecting vs remarketing funnel) |
-| **Meta Ads** | `meta.html` / `meta.js` | How does the ad account read against the benchmark framework? |
-| **Spend ↔ Rev** | `spend.html` / `spend.js` | How tightly are spend, revenue, MER and profit tied — and does the next dollar clear break-even? |
-| **GPAM** | `gpam.html` / `gpam.js` | Gross profit after marketing: the bonus base, above and below the line |
-| **Products** | `products.html` / `products.js` | What's selling? (net sales by category + product, momentum) |
-| **Region** | `region.html` / `region.js` | Where is it selling? (states, countries, momentum) |
-| **Forecast** | `forecast.html` / `forecast_page.js` | What does the rest of the year look like, and how wrong has that been? |
-| **Plan** | `plan.html` / `plan.js` | The FY27 plan: last month against last year, the next three months and the year by case, the month in progress paced live, and the quarterly profit targets (realistic case, stretch +40%, sales floor 85%) tracked year to date. A forecast snapshot (`plan_data.js`), rebuilt with `npm run plan -- --from <quarter end>` at each quarterly reforecast |
+| Tab | Page | File | What it answers |
+|---|---|---|---|
+| **Today** | Daily Ops | `index.html` / `app.js` | Are we profitable and on pace today? (P&L, breakeven, health lights) |
+| | Site Pulse | `daily.html` / `daily.js` | What changed today against its own history? (problem signals) |
+| **Week** | Week | `week.html` / `week.js` | The weekly report on one screen, Monday to Sunday: six numbers against the week before, the same week last year and the plan; the quarter's profit target; ads, site and product movers; up to three automatic flags. Arrows step back through weeks. Computed in `lib/week.js`. |
+| **Marketing** | Performance | `performance.html` / `performance.js` | Is Meta working? (MER, ROAS, CPA, prospecting vs remarketing funnel) |
+| | Spend ↔ Rev | `spend.html` / `spend.js` | How tightly are spend, revenue, MER and profit tied — and does the next dollar clear break-even? |
+| **Meta Ads** | Meta Ads | `meta.html` / `meta.js` | How does the ad account read against the benchmark framework? Live from `/api/meta` when a Meta token is set in Vercel; otherwise from the dated daily pull in `meta_snapshot.js`, which carries the same rows (by ad set, by day), so every window and rule still works. |
+| **Sales** | Products | `products.html` / `products.js` | What's selling? (net sales by category + product, momentum) |
+| | Region | `region.html` / `region.js` | Where is it selling? (states, countries, momentum) |
+| **Forecast** | Forecast | `forecast.html` / `forecast_live_page.js` | Where is the year heading from today? Each FY27 month is what is booked plus the spend-led model's forecast for the days left, with its range, against the plan and last year. One control: ad spend at the current pace or at plan. Rebuilt on every load (`lib/forecast_live.js`). |
+| *(retired)* | GPAM | `gpam.html` / `gpam.js` | Gross profit after marketing on the old bonus base. Not in the bar; the address still works. |
+| **Plan** | Plan | `plan.html` / `plan.js` | The FY27 plan: last month against last year, the next three months and the year by case, the month in progress paced live, and the quarterly profit targets (realistic case, stretch +40%, sales floor 85%) tracked year to date. A forecast snapshot (`plan_data.js`), rebuilt with `npm run plan -- --from <quarter end>` at each quarterly reforecast |
 
 Most pages share a trailing-period selector — **3D · 7D · 30D · 90D · 12M**, ending on the last
 complete day, compared against the prior equal period; the `‹ ›` arrows step back one whole
@@ -117,7 +121,21 @@ the page says so on its face.
 today's MER × last year's change in MER, because revenue here follows spend. It beat the
 engine at 30 and 60 days (9.1% / 9.4% against 12.9% / 10.7%) after the engine over-forecast
 October by 22%. It drives the BFCM and Nov–Jan plan (`node source/forecast_simple_report.js`),
-not the Forecast page. See `FORECAST_DIAGNOSTIC.md` section 8.
+the Plan page's snapshot, and — through `lib/forecast_live.js`, which rolls it forward from the
+newest finished day — the Forecast page and the Week page's target tracker. The older
+`forecast.js` engine remains for GPAM, the watchdog and the workbook export only. See
+`FORECAST_DIAGNOSTIC.md` section 8.
+
+**The profit targets do not move.** `npm run plan` refreshes the forecast in `plan_data.js` and
+carries the agreed targets forward unchanged; only `npm run plan -- --set-targets` replaces
+them. The sheet restates closed days, so a rebuild would otherwise shift a target by a few
+thousand dollars for no reason anyone agreed to.
+
+**Refreshing the Meta pull by hand.** Until `META_ACCESS_TOKEN` and `META_AD_ACCOUNT_ID` are set
+in Vercel, the Meta Ads page reads `meta_snapshot.js`. Pull daily ad-set insights (level
+`adset`, one row per day, by ad-set id, in 30-day slices) and run
+`node source/build_meta_snapshot.js --account <id> --expect-spend <account total> <pull.json …>`;
+it refuses a pull with gaps, duplicate days, or a total that does not reconcile.
 
 **Sale periods** are the one thing the seasonality cannot carry. EOFY and BFCM are
 month-aligned, so the month index prices them exactly and declaring them again would

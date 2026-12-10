@@ -31,7 +31,6 @@ ok('target = realistic profit to date', tg.length === 3 &&
 ok('stretch is the target + 40%', tg.every(t => Math.abs(t.stretch - t.profit * 1.4) <= 1), tg.map(t => [t.profit, t.stretch]));
 ok('sales floor is 85% of realistic sales to date', tg.length === 3 &&
    near(tg[2].salesFloor, 0.85 * (p.fy.realistic.Q2.revExGst + p.fy.realistic.Q3.revExGst + p.fy.realistic.Q4.revExGst), 1), tg.map(t => t.salesFloor));
-ok('targets as agreed at 31 Oct', tg.map(t => t.profit).join() === '215145,257047,474957', tg.map(t => t.profit));
 ok('last year to date for reference', tg.length === 3 && tg[0].lastYear === p.fy26.q.Q2[1] && tg[1].lastYear === p.fy26.q.Q2[1] + p.fy26.q.Q3[1]);
 ok('growth rate carried for the risk note', p.rates.growth > 1 && p.rates.growth < 2 && p.growthSensitivity > 0, [p.rates.growth, p.growthSensitivity]);
 ok('three months and the sale, nothing for October', p.months.length === 4 && !p.months.some(m => /Oct/.test(m.name)), p.months.map(m => m.name));
@@ -54,6 +53,15 @@ ok('the committed snapshot carries no personal terms', !/bonus|hurdle|payout/i.t
   const w = {}; new Function('window', fs.readFileSync(path.join(__dirname, '..', 'plan_data.js'), 'utf8'))(w);
   ok('plan_data.js parses and declares its date', w.DL_PLAN && /^\d{4}-\d{2}-\d{2}$/.test(w.DL_PLAN.asOf));
   ok('plan_data.js carries no personal terms', !/bonus|hurdle|payout/i.test(JSON.stringify(w.DL_PLAN)));
+  /* The targets are fixed for the year at the figures agreed on the 31 Oct
+     snapshot. They are pinned on the COMMITTED file, not on a rebuild: the
+     sheet restates closed days, so today's book rebuilds a slightly different
+     October, and a target that moved with it would not be a target. */
+  ok('plan_data.js holds the targets as agreed at 31 Oct', (w.DL_PLAN.targets || []).map(t => t.profit).join() === '215145,257047,474957', (w.DL_PLAN.targets || []).map(t => t.profit));
+  ok('a rebuild keeps agreed targets unless told to set new ones',
+     B.withTargets({ targets: [{ q: 'Q2', profit: 1 }] }, w.DL_PLAN, false).targets === w.DL_PLAN.targets
+     && B.withTargets({ targets: [{ q: 'Q2', profit: 1 }] }, w.DL_PLAN, true).targets[0].profit === 1
+     && B.withTargets({ targets: [{ q: 'Q2', profit: 1 }] }, null, false).targets[0].profit === 1);
 }
 
 /* ---------------------------------------------------- pace of the month in progress */

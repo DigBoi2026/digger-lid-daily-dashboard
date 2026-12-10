@@ -273,18 +273,24 @@ var DLcore = (function () {
      stampSnapshotAge(), which appends its own chip to the pill. Only an EMPTY
      nav or pill is filled, so a page that still carries hand-written markup is
      left exactly as it is. */
-  const NAV = [
-    ['index.html',       'Daily Ops'],
-    ['daily.html',       'Pulse'],
-    ['performance.html', 'Performance'],
-    ['meta.html',        'Meta Ads'],
-    ['spend.html',       'Spend \u2194 Rev'],
-    ['gpam.html',        'GPAM'],
-    ['products.html',    'Products'],
-    ['region.html',      'Region'],
-    ['forecast.html',    'Forecast'],
-    ['plan.html',        'Plan'],
+  /* Seven tabs, grouped by the question being asked. A group with more than
+     one page opens on its first and shows the others as sub-tabs while it is
+     the active group, so every page is one or two clicks away and the bar
+     reads as seven things, not ten. */
+  const NAV_GROUPS = [
+    { label: 'Today',     pages: [['index.html', 'Daily Ops'], ['daily.html', 'Site Pulse']] },
+    { label: 'Week',      pages: [['week.html', 'Week']] },
+    { label: 'Marketing', pages: [['performance.html', 'Performance'], ['spend.html', 'Spend \u2194 Rev']] },
+    { label: 'Meta Ads',  pages: [['meta.html', 'Meta Ads']] },
+    { label: 'Sales',     pages: [['products.html', 'Products'], ['region.html', 'Region']] },
+    { label: 'Forecast',  pages: [['forecast.html', 'Forecast']] },
+    { label: 'Plan',      pages: [['plan.html', 'Plan']] },
   ];
+  /* Still served at its address, no longer in the bar: GPAM tracked the old
+     bonus base, which the FY27 profit targets on the Plan page replaced. */
+  const NAV_RETIRED = [['gpam.html', 'GPAM']];
+  /* Every page in the bar, flat, in order. */
+  const NAV = NAV_GROUPS.reduce((a, g) => a.concat(g.pages), []);
   /* One vocabulary for every period button on the board.
 
      The labels already carried their unit — "3D", "7D" — so the ambiguity was
@@ -329,9 +335,14 @@ var DLcore = (function () {
   /* Pure, so the active-tab logic is unit-testable without a DOM. */
   function navHtml(path) {
     const here = (String(path || '').split('?')[0].split('/').pop() || 'index.html').toLowerCase();
-    return NAV.map(([href, label]) => {
-      const on = href.toLowerCase() === here;
-      return '<a href="' + href + '"' + (on ? ' class="active" aria-current="page"' : '') + '>' + label + '</a>';
+    return NAV_GROUPS.map(g => {
+      const on = g.pages.some(p => p[0].toLowerCase() === here), solo = g.pages.length === 1;
+      const tab = '<a href="' + g.pages[0][0] + '"' + (on ? ' class="active"' + (solo ? ' aria-current="page"' : '') : '') + '>' + g.label + '</a>';
+      if (!on || solo) return tab;
+      return tab + '<span class="subnav">' + g.pages.map(p => {
+        const cur = p[0].toLowerCase() === here;
+        return '<a href="' + p[0] + '" class="sub' + (cur ? ' on" aria-current="page' : '') + '">' + p[1] + '</a>';
+      }).join('') + '</span>';
     }).join('');
   }
   function mountShell(path) {
@@ -441,7 +452,7 @@ var DLcore = (function () {
            windowBaselines, todayAEST, previousDayAEST, shopifyFill, AEST_TZ, weeklyBuckets , yearBack, sameDatesLastYear,
            snapshotAge, stampSnapshotAge, SNAP_BUDGET,
            money, pct, pctSigned, numf, esc,
-           NAV, navHtml, mountShell, labelPeriods, PERIOD_LABEL, PERIOD_LABEL_MONTHS, PERIOD_LABEL_WEEKS };
+           NAV, NAV_GROUPS, NAV_RETIRED, navHtml, mountShell, labelPeriods, PERIOD_LABEL, PERIOD_LABEL_MONTHS, PERIOD_LABEL_WEEKS };
 })();
 
 if (typeof window !== 'undefined') {

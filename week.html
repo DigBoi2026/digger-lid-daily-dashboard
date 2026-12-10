@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DiggerLid — Week</title>
+<link rel="icon" href="./assets/favicon32.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;500;700&family=League+Spartan:wght@400;700;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="./styles.css?v=1790919564" />
+</head>
+<body>
+<div id="stageWrap">
+  <div id="stage" class="plan-stage fl-stage wk-stage">
+    <!-- HEADER -->
+    <header id="top">
+      <div class="hleft">
+        <div class="brand"><img src="./assets/dl_wordmark.png" alt="DiggerLid" /></div>
+        <nav class="topnav"><!-- rendered by DLcore.mountShell --></nav>
+      </div>
+      <div class="daynav">
+        <button id="prevWk" aria-label="Previous week">‹</button>
+        <div class="datebox">
+          <div class="d" id="wkLbl">—</div>
+          <div class="dow" id="wkSub">—</div>
+        </div>
+        <button id="nextWk" aria-label="Next week">›</button>
+        <button id="latestWk" class="jump-chip">Latest</button>
+      </div>
+      <div class="status">
+        <div class="freshness">
+          <div class="lbl">Data · through</div>
+          <div class="val" id="throughVal">—</div>
+          <div class="pend" id="throughPend"></div>
+        </div>
+        <div id="livePill"><!-- rendered by DLcore.mountShell --></div>
+      </div>
+    </header>
+
+    <!-- KPI STRIP: the week against the week before, last year and the plan -->
+    <section id="kpis"></section>
+
+    <!-- MAIN: two rows of three -->
+    <section id="wkMain">
+      <div class="panel">
+        <div class="p-head"><div class="p-title">Day by <span>day</span></div><div class="p-note" id="dayNote">sales incl GST</div></div>
+        <div class="fl-chart"><canvas id="wkChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="p-head"><div class="p-title">Quarter <span>target</span></div><div class="p-note" id="tgNote">profit, year to date from 1 Oct</div></div>
+        <div class="pl-scroll pl-text" id="target"></div>
+      </div>
+      <div class="panel">
+        <div class="p-head"><div class="p-title">Worth a <span>sentence</span></div><div class="p-note">up to three, picked automatically</div></div>
+        <div class="pl-scroll" id="flags"></div>
+      </div>
+      <div class="panel">
+        <div class="p-head"><div class="p-title">Ads</div><div class="p-note" id="adsNote">spend by channel · sheet</div></div>
+        <div class="pl-scroll pl-text" id="ads"></div>
+      </div>
+      <div class="panel">
+        <div class="p-head"><div class="p-title">Site &amp; <span>traffic</span></div><div class="p-note">site signals · sessions by channel</div></div>
+        <div class="pl-scroll pl-text" id="site"></div>
+      </div>
+      <div class="panel">
+        <div class="p-head"><div class="p-title">Top <span>products</span></div><div class="p-note" id="prodNote">net sales · Shopify</div></div>
+        <div class="pl-scroll pl-text" id="products"></div>
+      </div>
+    </section>
+
+    <footer id="foot">
+      <div id="footSource">—</div>
+      <div id="footNote">Monday to Sunday · finished days only · compared with the week before, the same week last year and the plan</div>
+    </footer>
+
+    <div class="err" id="errBox">
+      <div><h2>No data loaded</h2><p>Couldn’t find <code>data.js</code>.</p></div>
+    </div>
+  </div>
+</div>
+
+<script src="./core.js?v=1790919564"></script>
+<script src="./forecast_simple.js?v=1790919564"></script>
+<script src="./lib/forecast_live.js?v=1790919564"></script>
+<script src="./data.js?v=1790919564"></script>
+<script src="./prior_year.js?v=1790919564"></script>
+<script src="./plan_data.js?v=1790919564"></script>
+<script src="./pulse_data.js?v=1790919564"></script>
+<script src="./lib/meta_bench.js?v=1790919564"></script>
+<script src="./meta_snapshot.js?v=1790919564"></script>
+<script src="./lib/week.js?v=1790919564"></script>
+<script src="./week.js?v=1790919564"></script>
+</body>
+</html>
